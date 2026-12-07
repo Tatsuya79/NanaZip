@@ -41,6 +41,7 @@
   <PropertyGroup>
     <SolutionPath>$(MSBuildThisFileDirectory)NanaZip.slnx</SolutionPath>
     <PackageProjectPath>$(MSBuildThisFileDirectory)NanaZipPackage\NanaZipPackage.wapproj</PackageProjectPath>
+    <ExtensionProjectPath>$(MSBuildThisFileDirectory)NanaZip.ExtensionPackage\NanaZip.Extension.vcxproj</ExtensionProjectPath>
     <ExtensionInstallerProjectPath>$(MSBuildThisFileDirectory)NanaZip.ExtensionPackage\NanaZip.ExtensionPackage.Installer.proj</ExtensionInstallerProjectPath>
   </PropertyGroup>
   <ItemGroup>
@@ -50,12 +51,9 @@
     <SolutionProjectReference Include="$(SolutionPath)">
       <AdditionalProperties>Configuration=Release;Platform=x64</AdditionalProperties>   
     </SolutionProjectReference>
-    <SolutionProjectReference Include="$(SolutionPath)">
-      <AdditionalProperties>Configuration=Debug;Platform=ARM64</AdditionalProperties>   
-    </SolutionProjectReference>
-    <SolutionProjectReference Include="$(SolutionPath)">
-      <AdditionalProperties>Configuration=Release;Platform=ARM64</AdditionalProperties>   
-    </SolutionProjectReference>
+    <ExtensionProjectReference Include="$(ExtensionProjectPath)">
+      <AdditionalProperties>Configuration=Release;Platform=x64</AdditionalProperties>
+    </ExtensionProjectReference>
     <PackageProjectReference Include="$(PackageProjectPath)">
       <AdditionalProperties>Configuration=Debug;Platform=x64</AdditionalProperties>
     </PackageProjectReference>
@@ -68,7 +66,7 @@
   </ItemGroup>
   <Target Name="Restore">
     <MSBuild
-      Projects="@(SolutionProjectReference);@(PackageProjectReference);@(ExtensionInstallerProjectReference)"
+      Projects="@(SolutionProjectReference);@(PackageProjectReference);@(ExtensionProjectReference);@(ExtensionInstallerProjectReference)"
       Targets="Restore"
       BuildInParallel="True"
       StopOnFirstFailure="True"
@@ -84,6 +82,12 @@
     <MSBuild
       Projects="@(SolutionProjectReference)"
       Targets="UI\Classic\NanaZip"
+      BuildInParallel="True"
+      StopOnFirstFailure="True"
+      Properties="PreferredToolArchitecture=x64" />
+    <MSBuild
+      Projects="@(ExtensionProjectReference)"
+      Targets="Build"
       BuildInParallel="True"
       StopOnFirstFailure="True"
       Properties="PreferredToolArchitecture=x64" />

@@ -30,8 +30,8 @@ OutputBaseFilename=NanaZip.ExtensionPackage_{#AppVersion}
 SolidCompression=yes
 WizardStyle=modern
 
-ArchitecturesAllowed=x64os or arm64
-ArchitecturesInstallIn64BitMode=x64os or arm64
+ArchitecturesAllowed=x64os
+ArchitecturesInstallIn64BitMode=x64os
 
 #ifdef InputPath
 SourceDir="{#InputPath}"
@@ -39,7 +39,6 @@ SourceDir="{#InputPath}"
 
 [Files]
 Source: "x64\NanaZip.Extension.dll"; DestDir: {app}; Flags: 64bit uninsrestartdelete; Check: IsX64OS
-Source: "ARM64\NanaZip.Extension.dll"; DestDir: {app}; Flags: 64bit uninsrestartdelete; Check: IsArm64
 
 [Registry]
 Root: HKA; Subkey: "Software\Classes\CLSID\{#ShellextClsid}"; Flags: uninsdeletekeyifempty

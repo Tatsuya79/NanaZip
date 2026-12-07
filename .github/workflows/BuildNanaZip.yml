@@ -1,9 +1,9 @@
-
 name: Build NanaZip (Windows x64)
 
 on:
   push:
     branches:
+      - mine
       - main
   workflow_dispatch:
 
@@ -14,48 +14,57 @@ jobs:
   build:
     name: Build Windows x64
     runs-on: windows-latest
+    env:
+      POWERSHELL_TELEMETRY_OPTOUT: 1
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           submodules: recursive
 
       - name: Set up MSBuild
-        uses: microsoft/setup-msbuild@v2
+        uses: microsoft/setup-msbuild@v3
 
       - name: Clear NuGet cache
-        shell: pwsh
-        run: nuget locals all -clear
+        run: dotnet nuget locals all --clear
 
       - name: Build NanaZip
         shell: pwsh
         run: |
-          msbuild BuildAllTargets.proj `
-            /m `
-            /v:minimal `
-            /bl:BuildNanaZip.binlog `
-            /p:NanaZipPackagingArchitectures=x64
+          MSBuild BuildAllTargets.proj `
+            -m `
+            -v:minimal `
+            -binaryLogger:BuildNanaZip.binlog `
+            -p:NanaZipPackagingArchitectures=x64
 
       - name: Upload portable x64 package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.1
         with:
           name: NanaZip-x64-Portable
           path: Output/NanaZip*_Binaries.zip
           if-no-files-found: error
           compression-level: 0
 
-      - name: Upload MSIX package
-        uses: actions/upload-artifact@v4
+      - name: Upload x64 MSIX package
+        uses: actions/upload-artifact@v7.0.1
         with:
           name: NanaZip-x64-MSIX
-          path: Output/Binaries/AppPackages/**/*.msixbundle
+          path: Output/Binaries/AppPackages
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Upload Fast Drag shell extension installer
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: NanaZip-x64-FastDrag-Installer
+          path: Output/NanaZip.ExtensionPackage_*.exe
           if-no-files-found: error
           compression-level: 0
 
       - name: Upload build log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.1
         with:
           name: NanaZip-Build-Log
           path: BuildNanaZip.binlog
