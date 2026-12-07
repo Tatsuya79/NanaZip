@@ -128,7 +128,8 @@
       <BinaryFile Include="NanaZip.Universal.Windows.exe" Symbol="true" />
       <BinaryFile Include="Mile.Xaml.Styles.SunValley.xbf" />
       <BinaryFile Include="resources.pri" />
-      <SymbolFile Include="NanaZip.Modern.FileManager.pdb" />
+      <!-- This PDB is not produced by the selected x64 package build; include it only when available. -->
+      <SymbolFile Include="NanaZip.Modern.FileManager.pdb" Condition="Exists('$(InputBinariesPath)NanaZipPackage\x64\NanaZip.Modern.FileManager.pdb')" />
       <SymbolFile Include="NanaZip.ShellExtension.pdb" />
     </ItemGroup>
     <ItemGroup Condition="'$(NanaZipBuildWithSanitizers)' == 'true'">
