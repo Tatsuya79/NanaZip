@@ -1,0 +1,62 @@
+
+name: Build NanaZip (Windows x64)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Windows x64
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Clear NuGet cache
+        shell: pwsh
+        run: nuget locals all -clear
+
+      - name: Build NanaZip
+        shell: pwsh
+        run: |
+          msbuild BuildAllTargets.proj `
+            /m `
+            /v:minimal `
+            /bl:BuildNanaZip.binlog `
+            /p:NanaZipPackagingArchitectures=x64
+
+      - name: Upload portable x64 package
+        uses: actions/upload-artifact@v4
+        with:
+          name: NanaZip-x64-Portable
+          path: Output/NanaZip*_Binaries.zip
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Upload MSIX package
+        uses: actions/upload-artifact@v4
+        with:
+          name: NanaZip-x64-MSIX
+          path: Output/Binaries/AppPackages/**/*.msixbundle
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NanaZip-Build-Log
+          path: BuildNanaZip.binlog
+          if-no-files-found: ignore
